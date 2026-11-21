@@ -1,4 +1,7 @@
-const API = "http://localhost:3000/api";
+const API =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:3000/api"
+    : "/api";
 
 const privatePage = ["dashboard.html", "create-blog.html", "edit-blog.html"]
   .includes(window.location.pathname.split("/").pop());

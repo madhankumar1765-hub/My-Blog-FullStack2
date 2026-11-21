@@ -41,59 +41,7 @@
     <p>&copy; 2026 MyBlog. All rights reserved.</p>
 </footer>
 
-<script>
-const API = "http://localhost:3000/api";
-
-async function loadBlogDetails() {
-
-    const container = document.getElementById("blogDetails");
-
-    const params = new URLSearchParams(window.location.search);
-
-    const blogId = params.get("id");
-
-    if (!blogId) {
-        container.textContent = "Blog ID not found";
-        return;
-    }
-
-    try {
-
-        const response = await fetch(`${API}/blogs/${encodeURIComponent(blogId)}`);
-
-        const blog = await response.json();
-
-        if (!response.ok) {
-            throw new Error(blog.message || "Blog not found");
-        }
-
-        container.replaceChildren();
-
-        const title = document.createElement("h2");
-        title.textContent = blog.title;
-
-        const content = document.createElement("p");
-        content.textContent = blog.content;
-
-        const author = document.createElement("p");
-        author.textContent = "Author: " +
-            (blog.author?.name || "Unknown");
-
-        const date = document.createElement("p");
-        date.textContent = "Published: " +
-            new Date(blog.createdAt).toLocaleDateString();
-
-        container.append(title, content, author, date);
-
-    } catch (error) {
-
-        container.textContent = error.message;
-
-    }
-}
-
-loadBlogDetails();
-</script>
+<script src="script.js"></script>
 
 </body>
 </html>
