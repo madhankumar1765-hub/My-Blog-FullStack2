@@ -7,6 +7,28 @@ const privatePage = ["dashboard.html", "create-blog.html", "edit-blog.html"]
   .includes(window.location.pathname.split("/").pop());
 const pageToken = sessionStorage.getItem("token");
 
+function setStatus(elementId, message, isError = false) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+  element.textContent = message;
+  element.className = isError ? "form-status is-error" : "form-status";
+}
+
+async function readResponse(response) {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || "Something went wrong");
+  return data;
+}
+
+function setSubmitLoading(form, loading, label = "Please wait...") {
+  if (!form) return;
+  const button = form.querySelector('button[type="submit"]');
+  if (!button) return;
+  if (!button.dataset.label) button.dataset.label = button.textContent.trim();
+  button.disabled = loading;
+  button.textContent = loading ? label : button.dataset.label;
+}
+
 if (privatePage && !pageToken) {
   window.location.replace("login.html");
 }
@@ -49,6 +71,8 @@ if (registerForm) {
     const password = document.getElementById("registerPassword").value;
 
     try {
+      setSubmitLoading(registerForm, true, "Creating account...");
+      setStatus("registerMessage", "");
       const response = await fetch(`${API}/auth/register`, {
         method: "POST",
         headers: {
@@ -57,16 +81,13 @@ if (registerForm) {
         body: JSON.stringify({ name, email, password })
       });
 
-      const data = await response.json();
-
-      alert(data.message);
-
-      if (response.ok) {
-        window.location.href = "login.html";
-      }
+      const data = await readResponse(response);
+      setStatus("registerMessage", data.message);
+      window.setTimeout(() => { window.location.href = "login.html"; }, 700);
 
     } catch (error) {
-      alert("Cannot connect to backend server");
+      setStatus("registerMessage", error.message === "Failed to fetch" ? "Cannot connect to backend server" : error.message, true);
+      setSubmitLoading(registerForm, false);
     }
   });
 }
@@ -86,6 +107,8 @@ if (loginForm) {
     const password = document.getElementById("loginPassword").value;
 
     try {
+      setSubmitLoading(loginForm, true, "Signing in...");
+      setStatus("loginMessage", "");
       const response = await fetch(`${API}/auth/login`, {
         method: "POST",
         headers: {
@@ -94,17 +117,13 @@ if (loginForm) {
         body: JSON.stringify({ email, password })
       });
 
-      const data = await response.json();
-
-      if (response.ok) {
-        sessionStorage.setItem("token", data.token);
-        window.location.href = "dashboard.html";
-      } else {
-        alert(data.message);
-      }
+      const data = await readResponse(response);
+      sessionStorage.setItem("token", data.token);
+      window.location.href = "dashboard.html";
 
     } catch (error) {
-      alert("Cannot connect to backend server");
+      setStatus("loginMessage", error.message === "Failed to fetch" ? "Cannot connect to backend server" : error.message, true);
+      setSubmitLoading(loginForm, false);
     }
   });
 }
@@ -134,6 +153,8 @@ if (blogForm) {
     }
 
     try {
+      setSubmitLoading(blogForm, true, "Publishing...");
+      setStatus("blogMessage", "");
       const response = await fetch(`${API}/blogs`, {
         method: "POST",
         headers: {
@@ -143,16 +164,13 @@ if (blogForm) {
         body: JSON.stringify({ title, content, category })
       });
 
-      const data = await response.json();
-
-      alert(data.message);
-
-      if (response.ok) {
-        window.location.href = "dashboard.html";
-      }
+      const data = await readResponse(response);
+      setStatus("blogMessage", data.message);
+      window.setTimeout(() => { window.location.href = "dashboard.html"; }, 700);
 
     } catch (error) {
-      alert("Cannot connect to backend server");
+      setStatus("blogMessage", error.message === "Failed to fetch" ? "Cannot connect to backend server" : error.message, true);
+      setSubmitLoading(blogForm, false);
     }
   });
 }
@@ -169,7 +187,12 @@ function renderBlogs(container, blogs, showDelete = false, token = null) {
   container.replaceChildren();
 
   if (blogs.length === 0) {
-    container.textContent = "No blogs found";
+    const empty = document.createElement("div");
+    empty.className = "profile-card";
+    empty.textContent = showDelete
+      ? "You have not published any blogs yet."
+      : "No blogs found.";
+    container.appendChild(empty);
     return;
   }
 
@@ -488,20 +511,23 @@ async function loadBlogDetails() {
 
     const category = document.createElement("p");
     category.textContent = "Category: " + (blog.category || "Others");
+    category.className = "blog-category";
 
     const content = document.createElement("p");
     content.textContent = blog.content;
+    content.className = "blog-content";
 
-    const author = document.createElement("p");
-    author.textContent =
-      "Author: " + (blog.author?.name || "Unknown");
+    const meta = document.createElement("div");
+    meta.className = "blog-meta";
 
-    const date = document.createElement("p");
-    date.textContent =
-      "Published: " +
-      new Date(blog.createdAt).toLocaleDateString();
+    const author = document.createElement("span");
+    author.textContent = "Author: " + (blog.author?.name || "Unknown");
 
-    container.append(title, category, content, author, date);
+    const date = document.createElement("span");
+    date.textContent = "Published: " + new Date(blog.createdAt).toLocaleDateString();
+    meta.append(author, date);
+
+    container.append(title, category, meta, content);
 
   } catch (error) {
 

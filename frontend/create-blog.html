@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Write and publish a new MyBlog article.">
     <title>Create Blog - MyBlog</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -25,14 +26,17 @@
         <form id="blogForm">
 
             <!-- Blog Title -->
+            <label for="blogTitle">Blog Title</label>
             <input
                 type="text"
                 id="blogTitle"
                 placeholder="Enter blog title"
+                maxlength="200"
                 required
             >
 
             <!-- Blog Category -->
+            <label for="blogCategory">Blog Category</label>
             <select id="blogCategory" required>
 
                 <option value="" disabled selected>
@@ -52,6 +56,7 @@
             </select>
 
             <!-- Blog Content -->
+            <label for="blogContent">Blog Content</label>
             <textarea
                 id="blogContent"
                 placeholder="Write your blog content..."

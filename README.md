@@ -1,132 +1,139 @@
-# MyBlog - Full Stack Blog Application
+# MyBlog
 
-MyBlog is a responsive full-stack blogging platform where users can register, sign in, publish posts, manage their dashboard, and read articles.
+A responsive, full-stack blogging platform for creating accounts, publishing articles, and managing a personal author dashboard.
+
+![Platform](https://img.shields.io/badge/platform-Node.js%20%7C%20MongoDB-4f46e5)
+![License](https://img.shields.io/badge/license-ISC-20283a)
+
+## Overview
+
+MyBlog provides a complete publishing workflow:
+
+- Register and sign in with JWT-based authentication
+- Create, edit, and delete owned blog posts
+- Browse all articles or filter dashboard posts by title and category
+- Read full articles with author and publication details
+- Use the interface on desktop, tablet, and mobile devices
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB, Mongoose |
+| Security | bcrypt password hashing, JSON Web Tokens |
+| Deployment | Render or Vercel |
 
 ## Features
 
-- Secure registration and login with JWT authentication
-- Password hashing with bcrypt
-- Create, read, update, and delete blog posts
-- Category filtering and title search
-- Protected author dashboard
-- Responsive desktop and mobile interface
-- MongoDB data persistence
-- Health check endpoint
-
-## Technology Stack
-
-- **Frontend:** HTML5, CSS3, vanilla JavaScript
-- **Backend:** Node.js, Express
-- **Database:** MongoDB, Mongoose
-- **Authentication:** JSON Web Tokens, bcrypt
-- **Deployment:** Render or Vercel
+- Passwords are hashed before database storage
+- Protected create, edit, delete, profile, and dashboard routes
+- Server-side ownership checks prevent unauthorized updates
+- Input validation and clear API error responses
+- Responsive navigation, forms, cards, filters, and article layouts
+- Inline form feedback and accessible labels
+- MongoDB health and application health endpoints
 
 ## Project Structure
 
 ```text
 backend/
-  middleware/       Authentication middleware
-  models/           Mongoose user and blog models
-  routes/           Auth and blog API routes
-  server.js         Express application and server entry point
+  middleware/       JWT authentication middleware
+  models/           Mongoose schemas
+  routes/           Authentication and blog APIs
+  server.js         Express app and server entry point
 frontend/
-  index.html        Public blog feed
-  dashboard.html    Authenticated author dashboard
-  *.html            Login, registration, editor, and details pages
+  *.html            Public, authentication, and author pages
   script.js         Shared application logic
   style.css         Responsive application styles
-render.yaml         Render deployment configuration
+render.yaml         Render Blueprint configuration
 vercel.json         Vercel deployment configuration
 ```
 
-## API Reference
+## API
 
-| Method | Endpoint | Authentication | Description |
+| Method | Endpoint | Authentication | Purpose |
 |---|---|---|---|
-| GET | `/api/health` | No | Check server status |
-| POST | `/api/auth/register` | No | Create an account |
-| POST | `/api/auth/login` | No | Sign in and receive a token |
-| GET | `/api/auth/me` | Bearer token | Get the current user |
-| GET | `/api/blogs` | No | List all blogs |
-| GET | `/api/blogs/my` | Bearer token | List the user's blogs |
-| GET | `/api/blogs/:id` | No | Get a single blog |
-| POST | `/api/blogs` | Bearer token | Create a blog |
-| PUT | `/api/blogs/:id` | Bearer token | Update an owned blog |
-| DELETE | `/api/blogs/:id` | Bearer token | Delete an owned blog |
+| `GET` | `/api/health` | No | Application health |
+| `POST` | `/api/auth/register` | No | Create account |
+| `POST` | `/api/auth/login` | No | Sign in |
+| `GET` | `/api/auth/me` | Bearer token | Get profile |
+| `GET` | `/api/blogs` | No | List articles |
+| `GET` | `/api/blogs/my` | Bearer token | List owned articles |
+| `GET` | `/api/blogs/:id` | No | Read an article |
+| `POST` | `/api/blogs` | Bearer token | Publish an article |
+| `PUT` | `/api/blogs/:id` | Bearer token | Update an article |
+| `DELETE` | `/api/blogs/:id` | Bearer token | Delete an article |
 
-## Local Development
+## Local Setup
 
-### Prerequisites
+### Requirements
 
 - Node.js 18 or newer
-- MongoDB (local instance or MongoDB Atlas)
+- MongoDB Community Server or MongoDB Atlas
 
-### Setup
+### 1. Install dependencies
 
-1. Install backend dependencies:
-
-```bash
+```powershell
 cd backend
 npm install
 ```
 
-2. Copy the environment template:
+### 2. Configure environment variables
 
-```bash
-cp .env.example .env
-```
-
-On Windows PowerShell, copy it with:
+Create `backend/.env` using the included example:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-3. Configure `.env`:
-
 ```env
 PORT=3000
 MONGO_URL=mongodb://127.0.0.1:27017/myblog
-JWT_SECRET=replace-with-at-least-32-random-characters
+JWT_SECRET=replace_with_a_unique_secret_of_at_least_32_characters
 ```
 
-Generate a strong secret in PowerShell:
+Generate a JWT secret:
 
 ```powershell
-[Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+-join ((1..48) | ForEach-Object { [char](Get-Random -Minimum 33 -Maximum 126) })
 ```
 
-4. Start the server:
+### 3. Run the application
 
-```bash
+```powershell
 npm start
 ```
 
-5. Open `http://localhost:3000`.
+Open `http://localhost:3000`.
 
-## Render Deployment
+## Deployment
 
-1. Push this repository to GitHub.
-2. In Render, create a new **Blueprint** and select the repository.
+### Render
+
+1. Push the repository to GitHub.
+2. Create a new Render Blueprint and select this repository.
 3. Set `MONGO_URL` to a MongoDB Atlas connection string.
-4. Let Render generate `JWT_SECRET`, or set a custom secret of at least 32 characters.
-5. Deploy; Render uses `render.yaml` automatically.
+4. Render can generate `JWT_SECRET`; it may also be supplied manually.
+5. Deploy. The Blueprint uses `backend` as the service root directory.
 
-The application is served through Express, so the frontend and API use the same deployed URL.
+The frontend and API are served by the same Express application.
 
-## Vercel Deployment
+### Vercel
 
-1. Import the repository in Vercel.
-2. Add `MONGO_URL` and `JWT_SECRET` in **Project Settings > Environment Variables**.
-3. Deploy with the included `vercel.json` configuration.
-4. For MongoDB Atlas, allow connections from Vercel or add `0.0.0.0/0` to the Atlas network access list if appropriate.
+1. Import the repository into Vercel.
+2. Add `MONGO_URL` and `JWT_SECRET` under Project Settings > Environment Variables.
+3. Deploy using the included `vercel.json`.
+4. Configure MongoDB Atlas Network Access for Vercel, using a restricted allowlist where possible.
 
-## Production Notes
+## Production Checklist
 
-- Never commit `.env` or database credentials.
-- Use HTTPS and a strong, unique JWT secret in production.
-- Restrict MongoDB Atlas network access when possible.
-- Rotate credentials if they are accidentally exposed.
+- Never commit `.env`, database credentials, or JWT secrets
+- Use a unique secret with at least 32 characters
+- Restrict MongoDB Atlas IP access to trusted sources
+- Enable HTTPS and monitor application logs
+- Rotate credentials immediately if they are exposed
 
 ## License
 

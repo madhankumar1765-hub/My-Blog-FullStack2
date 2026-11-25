@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to your MyBlog account.">
     <title>Login - MyBlog</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -21,9 +22,11 @@
     <h2>Login</h2>
 
     <form id="loginForm">
-        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+        <label for="loginEmail">Email address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required>
 
-        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
 
         <button type="submit" class="btn">Login</button>
     </form>
