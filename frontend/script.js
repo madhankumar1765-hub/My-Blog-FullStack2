@@ -1,7 +1,9 @@
-const API =
-  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+const configuredApi = document.querySelector('meta[name="myblog-api"]')?.content.trim();
+const API = configuredApi
+  ? configuredApi.replace(/\/$/, "")
+  : (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
     ? "http://localhost:3000/api"
-    : "/api";
+    : "/api");
 
 const privatePage = ["dashboard.html", "create-blog.html", "edit-blog.html"]
   .includes(window.location.pathname.split("/").pop());
@@ -629,6 +631,7 @@ if (editBlogForm) {
       }
 
       try {
+        setSubmitLoading(editBlogForm, true, "Saving...");
 
         const response = await fetch(
           `${API}/blogs/${encodeURIComponent(blogId)}`,
@@ -659,6 +662,7 @@ if (editBlogForm) {
         } else {
 
           alert(data.message || "Blog update failed");
+          setSubmitLoading(editBlogForm, false);
 
         }
 
@@ -666,6 +670,7 @@ if (editBlogForm) {
 
         console.error("Update Blog Error:", error);
         alert("Cannot connect to backend server");
+        setSubmitLoading(editBlogForm, false);
 
       }
 

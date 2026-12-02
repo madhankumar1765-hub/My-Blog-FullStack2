@@ -5,24 +5,33 @@ const cors = require("cors");
 const path = require("path");
 const app = express();
 app.disable("x-powered-by");
-app.use(cors());
+const allowedOrigins = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+app.use(cors(allowedOrigins.length
+  ? { origin: allowedOrigins }
+  : undefined));
 app.use(express.json({ limit: "1mb" }));
 let mongoReady;
 const ensureDatabase = async (req, res, next) => {
-  if (!process.env.MONGO_URL) return next();
+  if (!process.env.MONGO_URL) {
+    return res.status(503).json({ message: "Database is not configured" });
+  }
   try {
     mongoReady ||= mongoose.connect(process.env.MONGO_URL, { serverSelectionTimeoutMS: 5000 });
     await mongoReady;
     next();
   } catch (error) {
+    mongoReady = undefined;
     console.error("MongoDB connection failed:", error.message);
     res.status(503).json({ message: "Database temporarily unavailable" });
   }
 };
+app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.use("/api", ensureDatabase);
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/blogs", require("./routes/blogRoutes"));
-app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.use(express.static(path.join(__dirname, "../frontend")));
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) return res.status(400).json({ message: "Invalid JSON" });

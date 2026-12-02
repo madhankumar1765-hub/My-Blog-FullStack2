@@ -125,7 +125,8 @@ The frontend and API are served by the same Express application.
 1. Import the repository into Vercel.
 2. Add `MONGO_URL` and `JWT_SECRET` under Project Settings > Environment Variables.
 3. Deploy using the included `vercel.json`.
-4. Configure MongoDB Atlas Network Access for Vercel, using a restricted allowlist where possible.
+4. Configure MongoDB Atlas Network Access for Vercel, using a restricted allowlist where possible. `MONGO_URL` must be a hosted database reachable from Vercel; a local `127.0.0.1` URI will not work in production.
+5. Optionally set `CORS_ORIGINS` to a comma-separated list of allowed frontend origins.
 
 ## Production Checklist
 
